@@ -6,9 +6,10 @@ import click
 from click import BadParameter
 from rdflib import Graph, Literal, URIRef
 
-from plastron.cli import parse_data_property, parse_object_property, option
 from plastron.cli.authorization import apply_authorization_operations, parse_agents, \
     AuthorizationOperation
+from plastron.cli import option
+from plastron.cli.utils import parse_data_property, parse_object_property
 from plastron.models.acl import AccessMode
 from plastron.namespaces import dcterms, get_manager, pcdm, rdf
 from plastron.utils import uri_or_curie
