@@ -1233,6 +1233,7 @@ source = { editable = "plastron-cli" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "certifi" },
+    { name = "click" },
     { name = "lxml" },
     { name = "pillow" },
     { name = "plastron-jobs" },
@@ -1257,6 +1258,7 @@ dev = [
 requires-dist = [
     { name = "beautifulsoup4" },
     { name = "certifi", specifier = ">=2026.10.19" },
+    { name = "click", specifier = ">=8.5.0" },
     { name = "lxml" },
     { name = "pillow" },
     { name = "plastron-jobs", editable = "plastron-jobs" },
@@ -1267,14 +1269,13 @@ requires-dist = [
     { name = "pysolr" },
     { name = "pyyaml" },
     { name = "rdflib" },
-    { name = "responses", marker = "extra == 'test'" },
-    { name = "ruff", marker = "extra == 'test'" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "responses" },
     { name = "ruff" },
 ]
 
