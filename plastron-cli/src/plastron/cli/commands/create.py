@@ -1,14 +1,15 @@
 import logging
 from collections.abc import Iterable
 from pathlib import Path
+from typing import cast
 
 import click
 from click import BadParameter
 from rdflib import Graph, Literal, URIRef
+from rdflib.util import from_n3
 
-from plastron.cli.authorization import apply_authorization_operations, parse_agents, \
-    AuthorizationOperation
 from plastron.cli import option
+from plastron.cli.authorization import apply_authorization_operations, AuthorizationOperation
 from plastron.cli.utils import parse_data_property, parse_object_property
 from plastron.models.acl import AccessMode
 from plastron.namespaces import dcterms, get_manager, pcdm, rdf
@@ -19,23 +20,31 @@ logger = logging.getLogger(__name__)
 manager = get_manager()
 
 
-def join_terms(terms: Iterable[URIRef | Literal], separator: str = ',') -> str:
+def join_terms(terms: Iterable[URIRef | Literal], /, separator: str = ',') -> str:
     return separator.join(t.n3(namespace_manager=manager) for t in terms)
 
 
-def create_authorization_tuple(ctx, param, value) -> tuple[str, list[URIRef]]:
-    mode, agent_list = value
-    valid_modes = AccessMode.names()
-    if mode not in valid_modes:
-        choices = ', '.join(valid_modes)
-        raise BadParameter('mode must be one of ' + choices, ctx, param)
+def parse_urirefs(value: str, *, ignore_extra: bool = False) -> list[URIRef]:
+    nodes = [from_n3(v.strip(), nsm=manager) for v in value.split(',')]
+    if ignore_extra:
+        return [node for node in nodes if isinstance(node, URIRef)]
+    if any(not isinstance(node, URIRef) for node in nodes):
+        raise ValueError('All values in the list must be URIs or CURIEs')
+    return cast(list[URIRef], nodes)
 
+
+def create_authorization_operations(ctx: click.Context, param: click.Parameter, value: list[tuple[str, str]]) -> list[AuthorizationOperation]:
     try:
-        agents = parse_agents([agent_list])
+        return [
+            AuthorizationOperation(
+                mode=AccessMode[mode_name.upper()],
+                op='add',
+                agents=parse_urirefs(agents_list),
+            )
+            for mode_name, agents_list in value
+        ]
     except (KeyError, ValueError) as e:
         raise BadParameter(str(e), ctx, param) from e
-
-    return mode, agents
 
 
 @click.command(help='Create a resource in the repository')
@@ -61,7 +70,7 @@ def create_authorization_tuple(ctx, param, value) -> tuple[str, list[URIRef]]:
     '--auth',
     'authorizations',
     type=(str, str),
-    callback=create_authorization_tuple,
+    callback=create_authorization_operations,
     multiple=True,
     help=(
         'add an authorization to the new resource ACL; MODE is read, write, append, or control; '
@@ -89,7 +98,7 @@ def create_command(
     object_properties: list[tuple[str, str]],
     types: list[str],
     collection_name: str | None,
-    authorizations,
+    authorizations: list[AuthorizationOperation],
     archival_group: bool,
     container: str | None,
     path: str | None,
@@ -114,19 +123,17 @@ def create_command(
         resource = ctx.obj.client.create_at_path(Path(path), graph, archival_group=archival_group)
     elif container is not None:
         resource = ctx.obj.client.create_in_container(Path(container), graph, archival_group=archival_group)
+    else:
+        raise RuntimeError('Must specify either a PATH argument or a --container option')
 
     if authorizations:
         if resource is None:
             raise RuntimeError('Resource was not created; skipping adding authorizations')
 
         logger.info('With authorizations:')
-        for mode, agents in authorizations:
-            logger.info(f'  {mode.capitalize()}: {join_terms(agents)}')
+        for authorization in authorizations:
+            logger.info(f'  {authorization.mode.name.capitalize()}: {join_terms(authorization.agents)}')
 
         repository_resource = ctx.obj.repo.get_resource(resource.uri)
-        operations = [
-            AuthorizationOperation(mode=AccessMode[mode.upper()], op='add', agents=agents)
-            for mode, agents in authorizations
-        ]
 
-        apply_authorization_operations(repository_resource, operations)
+        apply_authorization_operations(repository_resource, authorizations)
