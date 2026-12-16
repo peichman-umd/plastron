@@ -41,6 +41,7 @@ plastron = "plastron.cli:plastron_command"
 
 [project.entry-points.plastron_commands]
 attach = "plastron.cli.commands.attach:attach_command"
+authorize = "plastron.cli.commands.authorize:authorize_command"
 create = "plastron.cli.commands.create:create_command"
 delete = "plastron.cli.commands.delete:delete_command"
 export = "plastron.cli.commands.export:export_command"

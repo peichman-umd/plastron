@@ -1,4 +1,3 @@
-import io
 import logging
 from collections.abc import Generator, Iterable
 from typing import Any, TextIO

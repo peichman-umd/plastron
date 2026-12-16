@@ -1,15 +1,12 @@
 import logging
-from collections.abc import Iterable
 from pathlib import Path
-from typing import cast
 
 import click
 from click import BadParameter
 from rdflib import Graph, Literal, URIRef
-from rdflib.util import from_n3
 
 from plastron.cli import option
-from plastron.cli.authorization import apply_authorization_operations, AuthorizationOperation
+from plastron.cli.authorization import apply_authorization_operations, AuthorizationOperation, join_terms, parse_urirefs
 from plastron.cli.utils import parse_data_property, parse_object_property
 from plastron.models.acl import AccessMode
 from plastron.namespaces import dcterms, get_manager, pcdm, rdf
@@ -20,20 +17,11 @@ logger = logging.getLogger(__name__)
 manager = get_manager()
 
 
-def join_terms(terms: Iterable[URIRef | Literal], /, separator: str = ',') -> str:
-    return separator.join(t.n3(namespace_manager=manager) for t in terms)
-
-
-def parse_urirefs(value: str, *, ignore_extra: bool = False) -> list[URIRef]:
-    nodes = [from_n3(v.strip(), nsm=manager) for v in value.split(',')]
-    if ignore_extra:
-        return [node for node in nodes if isinstance(node, URIRef)]
-    if any(not isinstance(node, URIRef) for node in nodes):
-        raise ValueError('All values in the list must be URIs or CURIEs')
-    return cast(list[URIRef], nodes)
-
-
-def create_authorization_operations(ctx: click.Context, param: click.Parameter, value: list[tuple[str, str]]) -> list[AuthorizationOperation]:
+def create_authorization_operations(
+    ctx: click.Context,
+    param: click.Parameter,
+    value: list[tuple[str, str]],
+) -> list[AuthorizationOperation]:
     try:
         return [
             AuthorizationOperation(
@@ -49,15 +37,19 @@ def create_authorization_operations(ctx: click.Context, param: click.Parameter, 
 
 @click.command(help='Create a resource in the repository')
 @option.data_properties(
-    help='An RDF data property to set on the newly created resource; VALUE is treated as a Literal; repeatable.'
+    help='An RDF data property to set on the newly created resource; VALUE is treated as a Literal; repeatable.',
 )
 @option.object_properties(
-    help='An RDF object property to set on the newly created resource; VALUE is treated as a CURIE or URIRef; '
-         'repeatable.'
+    help=(
+        'An RDF object property to set on the newly created resource; '
+        'VALUE is treated as a CURIE or URIRef; repeatable.'
+    ),
 )
 @option.types(
-    help='RDF type to add to the newly created resource; equivalent to "-O rdf:type TYPE"; TYPE is treated as a CURIE '
-         'or URIRef; repeatable.'
+    help=(
+        'RDF type to add to the newly created resource; equivalent to "-O rdf:type TYPE"; '
+        'TYPE is treated as a CURIE or URIRef; repeatable.'
+    ),
 )
 @click.option(
     '--collection',
@@ -85,8 +77,10 @@ def create_authorization_operations(ctx: click.Context, param: click.Parameter, 
 )
 @click.option(
     '--container',
-    help='Parent container for the new resource; use this to create a new resource with a repository-generated '
-         'identifier.',
+    help=(
+        'Parent container for the new resource; use this to create a new resource '
+        'with a repository-generated identifier.'
+    ),
     metavar='PATH',
 )
 @click.argument('path', help='Path to the new resource.', required=False)
