@@ -2,7 +2,6 @@ import os
 import tempfile
 from csv import DictReader
 from io import StringIO
-from tempfile import TemporaryFile
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -12,7 +11,6 @@ import yaml
 from plastron.cli import plastron_command
 from plastron.cli.commands.importcommand import write_model_template
 from plastron.jobs import JobConfigError, JobNotFoundError
-from plastron.models import ContentModeledResource
 from plastron.rdfmapping.resources import RDFResourceBase
 
 

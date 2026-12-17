@@ -14,14 +14,14 @@ from plastron.namespaces import ipgroup
     [
         (
             {
-                'add_read':[],
-                'remove_read':[],
-                'add_write':[],
-                'remove_write':[],
-                'add_append':[],
-                'remove_append':[],
-                'add_control':[],
-                'remove_control':[],
+                'add_read': [],
+                'remove_read': [],
+                'add_write': [],
+                'remove_write': [],
+                'add_append': [],
+                'remove_append': [],
+                'add_control': [],
+                'remove_control': [],
             },
             [],
         ),
@@ -58,7 +58,7 @@ from plastron.namespaces import ipgroup
                 AuthorizationOperation(mode=AccessMode.CONTROL, op='remove', agents=[ipgroup.um]),
             ],
         ),
-    ]
+    ],
 )
 def test_get_operations(op_specs, expected):
     assert list(get_operations(op_specs)) == expected
@@ -71,7 +71,7 @@ def test_get_operations(op_specs, expected):
         ('', []),
         ('ipgroup:world', [ipgroup.world]),
         ('ipgroup:um,ipgroup:hornbake', [ipgroup.um, ipgroup.hornbake]),
-    ]
+    ],
 )
 def test_get_agents(agents_string, expected):
     assert get_agents(Mock(click.Context), Mock(click.Parameter), agents_string) == expected

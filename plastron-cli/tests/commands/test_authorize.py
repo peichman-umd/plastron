@@ -1,15 +1,3 @@
-from argparse import ArgumentError, ArgumentParser, Namespace
-from types import SimpleNamespace
-from unittest.mock import Mock
-
-import pytest
-from plastron.cli.authorization import AuthorizationOperation
-from plastron.models.acl import ACL, AccessMode
-from plastron.rdfmapping.graph import TrackChangesGraph
-from rdflib import RDF, Graph, Literal, URIRef
-
-from plastron.namespaces import acl, foaf, ipgroup, rdfs, webac
-
 """
 def create_parser():
     parser = ArgumentParser()

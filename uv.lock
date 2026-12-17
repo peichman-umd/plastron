@@ -1304,7 +1304,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "pytest" },
+    { name = "pytest", specifier = ">=9.0" },
     { name = "pytest-cov" },
     { name = "responses" },
     { name = "ruff" },

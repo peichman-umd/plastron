@@ -70,7 +70,7 @@ def test_get_acl_raises_for_other_linked_acl_errors(resource, status_code):
 def test_get_acl_wraps_head_exceptions(resource):
     resource.client.head = Mock(side_effect=RuntimeError('connection failed'))
 
-    with pytest.raises(RuntimeError) as error:
+    with pytest.raises(RuntimeError):
         resource.get_acl()
 
 

@@ -8,7 +8,6 @@ import click
 import pytest
 from rdflib import Literal, URIRef
 
-from conftest import cli_runner
 from plastron.cli.utils import parse_object_property, parse_data_property, clean_lines, EntryPointsGroup
 from plastron.namespaces import dcterms, rdf, pcdm
 
